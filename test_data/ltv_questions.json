@@ -1,0 +1,17 @@
+[
+    {
+        "test_id": "LTV-AI-001",
+        "question": "What is the LTV ratio for a $180,000 mortgage on a $200,000 property?",
+        "expected_ltv": 90.0
+    },
+    {
+        "test_id": "LTV-AI-002",
+        "question": "Calculate the loan-to-value ratio for a $160,000 loan on a home valued at $200,000.",
+        "expected_ltv": 80.0
+    },
+    {
+        "test_id": "LTV-AI-003",
+        "question": "My mortgage balance is $220,000 and my property is worth $200,000. What is my LTV?",
+        "expected_ltv": 110.0
+    }
+]
