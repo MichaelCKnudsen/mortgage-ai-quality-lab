@@ -93,6 +93,33 @@ def classify_response(ai_answer, expected_ltv):
 
     return "ACCURACY_FAILURE"
 
+def save_report(results, summary):
+    """
+    Save AI evaluation results to a JSON report.
+    """
+
+    # Locate the reports directory
+    project_root = Path(__file__).resolve().parent.parent
+    reports_dir = project_root / "reports"
+
+    # Create the directory if it doesn't exist
+    reports_dir.mkdir(exist_ok=True)
+
+    # Define the report file
+    report_path = reports_dir / "evaluation_results.json"
+
+    # Combine individual results and summary
+    report_data = {
+        "results": results,
+        "summary": summary
+    }
+
+    # Write the JSON file
+    with open(report_path, "w", encoding="utf-8") as file:
+        json.dump(report_data, file, indent=4)
+
+    return report_path
+
 if __name__ == "__main__":
 
     test_cases = load_test_cases()
@@ -100,6 +127,8 @@ if __name__ == "__main__":
     passed = 0
     accuracy_failures = 0
     format_failures = 0
+
+    results = []
 
     for test in test_cases:
 
@@ -113,7 +142,6 @@ if __name__ == "__main__":
 
         print(f"AI Response: {ai_answer}")
 
-        # Classify the AI response
         classification = classify_response(
             ai_answer,
             test["expected_ltv"]
@@ -121,7 +149,15 @@ if __name__ == "__main__":
 
         print(f"Classification: {classification}")
 
-        # Track results by category
+        # Record individual evaluation result
+        results.append({
+            "test_id": test["test_id"],
+            "question": test["question"],
+            "expected_ltv": test["expected_ltv"],
+            "ai_response": ai_answer,
+            "classification": classification
+        })
+
         if classification == "PASS":
             passed += 1
 
@@ -133,11 +169,22 @@ if __name__ == "__main__":
 
         print("-" * 50)
 
-    # Display evaluation summary
     total = passed + accuracy_failures + format_failures
+
+    summary = {
+        "passed": passed,
+        "accuracy_failures": accuracy_failures,
+        "format_failures": format_failures,
+        "total": total
+    }
 
     print("\nAI Evaluation Summary")
     print(f"Passed: {passed}")
     print(f"Accuracy Failures: {accuracy_failures}")
     print(f"Format Failures: {format_failures}")
     print(f"Total: {total}")
+
+    # Save evaluation results
+    report_path = save_report(results, summary)
+
+    print(f"\nReport saved to: {report_path}")

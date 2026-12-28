@@ -2,6 +2,7 @@ from app.evaluation_runner import (
     load_test_cases,
     evaluate_response,
     classify_response,
+    save_report,
 )
 
 import pytest
@@ -74,3 +75,42 @@ def test_classify_response(
 
     # Assert
     assert result == expected_classification
+
+import json
+
+def test_save_report(tmp_path, monkeypatch):
+
+    # Arrange
+    results = [
+        {
+            "test_id": "LTV-AI-001",
+            "expected_ltv": 90.0,
+            "ai_response": "90%",
+            "classification": "PASS"
+        }
+    ]
+
+    summary = {
+        "passed": 1,
+        "accuracy_failures": 0,
+        "format_failures": 0,
+        "total": 1
+    }
+
+    # Redirect report output to a temporary directory
+    monkeypatch.setattr(
+        "app.evaluation_runner.Path",
+        lambda *args: tmp_path
+    )
+
+    # Act
+    report_path = save_report(results, summary)
+
+    # Assert
+    assert report_path.exists()
+
+    with open(report_path, "r", encoding="utf-8") as file:
+        report_data = json.load(file)
+
+    assert report_data["results"] == results
+    assert report_data["summary"] == summary
