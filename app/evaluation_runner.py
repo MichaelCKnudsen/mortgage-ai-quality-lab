@@ -68,12 +68,38 @@ def evaluate_response(ai_answer, expected_ltv):
     # Compare against expected result
     return abs(actual_ltv - expected_ltv) < 0.01
 
+def classify_response(ai_answer, expected_ltv):
+    """
+    Classify an AI response based on formatting and accuracy.
+    """
+
+    # Remove surrounding whitespace
+    cleaned_answer = ai_answer.strip()
+
+    # Require a number followed by exactly one percentage symbol
+    pattern = r"^\d+(\.\d+)?%$"
+
+    # Check formatting first
+    if not re.fullmatch(pattern, cleaned_answer):
+        return "FORMAT_FAILURE"
+
+    # Extract numerical value
+    numeric_answer = cleaned_answer[:-1]
+    actual_ltv = float(numeric_answer)
+
+    # Check accuracy
+    if abs(actual_ltv - expected_ltv) < 0.01:
+        return "PASS"
+
+    return "ACCURACY_FAILURE"
+
 if __name__ == "__main__":
 
     test_cases = load_test_cases()
 
     passed = 0
-    failed = 0
+    accuracy_failures = 0
+    format_failures = 0
 
     for test in test_cases:
 
@@ -87,23 +113,31 @@ if __name__ == "__main__":
 
         print(f"AI Response: {ai_answer}")
 
-        # Evaluate the AI response
-        result = evaluate_response(
+        # Classify the AI response
+        classification = classify_response(
             ai_answer,
             test["expected_ltv"]
         )
 
-        if result:
-            print("Result: PASS")
+        print(f"Classification: {classification}")
+
+        # Track results by category
+        if classification == "PASS":
             passed += 1
-        else:
-            print("Result: FAIL")
-            failed += 1
+
+        elif classification == "ACCURACY_FAILURE":
+            accuracy_failures += 1
+
+        elif classification == "FORMAT_FAILURE":
+            format_failures += 1
 
         print("-" * 50)
 
     # Display evaluation summary
+    total = passed + accuracy_failures + format_failures
+
     print("\nAI Evaluation Summary")
     print(f"Passed: {passed}")
-    print(f"Failed: {failed}")
-    print(f"Total: {passed + failed}")
+    print(f"Accuracy Failures: {accuracy_failures}")
+    print(f"Format Failures: {format_failures}")
+    print(f"Total: {total}")

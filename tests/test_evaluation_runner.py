@@ -1,4 +1,9 @@
-from app.evaluation_runner import load_test_cases, evaluate_response
+from app.evaluation_runner import (
+    load_test_cases,
+    evaluate_response,
+    classify_response,
+)
+
 import pytest
 
 def test_load_evaluation_dataset():
@@ -25,7 +30,6 @@ def test_load_evaluation_dataset():
         assert test["test_id"].strip()
         assert test["question"].strip()
 
-
 @pytest.mark.parametrize(
     "ai_answer, expected_ltv, expected_result",
     [
@@ -49,3 +53,24 @@ def test_evaluate_response(ai_answer, expected_ltv, expected_result):
 
     # Assert
     assert result == expected_result
+
+@pytest.mark.parametrize(
+    "ai_answer, expected_ltv, expected_classification",
+    [
+        ("90%", 90.0, "PASS"),
+        ("85%", 90.0, "ACCURACY_FAILURE"),
+        ("90", 90.0, "FORMAT_FAILURE"),
+        ("90%%", 90.0, "FORMAT_FAILURE"),
+        ("Incorrect answer", 90.0, "FORMAT_FAILURE"),
+    ],
+)
+def test_classify_response(
+    ai_answer,
+    expected_ltv,
+    expected_classification
+):
+    # Act
+    result = classify_response(ai_answer, expected_ltv)
+
+    # Assert
+    assert result == expected_classification
