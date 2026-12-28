@@ -96,32 +96,47 @@ def classify_response(ai_answer, expected_ltv):
 
 def save_report(results, summary):
     """
-    Save AI evaluation results to a JSON report.
+    Save the latest AI evaluation report and a historical copy.
     """
 
     # Locate the reports directory
     project_root = Path(__file__).resolve().parent.parent
     reports_dir = project_root / "reports"
 
-    # Create the directory if it doesn't exist
+    # Create reports and history directories
     reports_dir.mkdir(exist_ok=True)
 
-    # Define the report file
-    report_path = reports_dir / "evaluation_results.json"
+    history_dir = reports_dir / "history"
+    history_dir.mkdir(exist_ok=True)
 
-    # Combine individual results and summary
+    # Generate a UTC timestamp
+    timestamp = datetime.now(timezone.utc)
+
+    # Build the report data
     report_data = {
         "metadata": {
             "model": "qwen3:4b",
-            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "timestamp_utc": timestamp.isoformat(),
             "evaluation_type": "LTV Accuracy and Format Validation"
         },
         "results": results,
         "summary": summary
     }
 
-    # Write the JSON file
+    # Save the latest evaluation report
+    report_path = reports_dir / "evaluation_results.json"
+
     with open(report_path, "w", encoding="utf-8") as file:
+        json.dump(report_data, file, indent=4)
+
+    # Save a timestamped historical copy
+    history_filename = (
+        f"evaluation_{timestamp.strftime('%Y%m%d_%H%M%S_%f')}.json"
+    )
+
+    history_path = history_dir / history_filename
+
+    with open(history_path, "w", encoding="utf-8") as file:
         json.dump(report_data, file, indent=4)
 
     return report_path

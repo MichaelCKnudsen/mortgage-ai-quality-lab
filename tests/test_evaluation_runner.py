@@ -100,11 +100,18 @@ def test_save_report(tmp_path, monkeypatch):
     }
 
     # Redirect report output to a temporary directory
-    monkeypatch.setattr(
-        "app.evaluation_runner.Path",
-        lambda *args: tmp_path
-    )
+        # Create a temporary project structure
+    fake_project = tmp_path / "project"
+    fake_app = fake_project / "app"
 
+    fake_app.mkdir(parents=True)
+
+    # Redirect the evaluation runner's file location
+    monkeypatch.setattr(
+        "app.evaluation_runner.__file__",
+        str(fake_app / "evaluation_runner.py")
+    )
+    
     # Act
     report_path = save_report(results, summary)
 
@@ -131,3 +138,21 @@ def test_save_report(tmp_path, monkeypatch):
 
     # Verify timestamp includes timezone information
     assert timestamp.tzinfo is not None
+
+    # Verify historical report directory exists
+    history_dir = report_path.parent / "history"
+
+    assert history_dir.exists()
+    assert history_dir.is_dir()
+
+    # Verify exactly one historical report was created
+    history_files = list(history_dir.glob("evaluation_*.json"))
+
+    assert len(history_files) == 1
+
+    # Load the historical report
+    with open(history_files[0], "r", encoding="utf-8") as file:
+        historical_data = json.load(file)
+
+    # Verify historical and latest reports match
+    assert historical_data == report_data
