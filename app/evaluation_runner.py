@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import ollama
 import re
+from datetime import datetime, timezone
 
 
 def load_test_cases():
@@ -110,6 +111,11 @@ def save_report(results, summary):
 
     # Combine individual results and summary
     report_data = {
+        "metadata": {
+            "model": "qwen3:4b",
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "evaluation_type": "LTV Accuracy and Format Validation"
+        },
         "results": results,
         "summary": summary
     }

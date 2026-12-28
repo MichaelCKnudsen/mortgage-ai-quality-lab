@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.evaluation_runner import (
     load_test_cases,
     evaluate_response,
@@ -114,3 +116,18 @@ def test_save_report(tmp_path, monkeypatch):
 
     assert report_data["results"] == results
     assert report_data["summary"] == summary
+
+    # Verify report metadata
+    metadata = report_data["metadata"]
+
+    # Verify model identification
+    assert metadata["model"] == "qwen3:4b"
+
+    # Verify evaluation type
+    assert metadata["evaluation_type"] == "LTV Accuracy and Format Validation"
+
+    # Verify timestamp exists and uses a valid ISO format
+    timestamp = datetime.fromisoformat(metadata["timestamp_utc"])
+
+    # Verify timestamp includes timezone information
+    assert timestamp.tzinfo is not None

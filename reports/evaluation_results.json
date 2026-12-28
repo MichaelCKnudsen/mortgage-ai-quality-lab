@@ -1,4 +1,9 @@
 {
+    "metadata": {
+        "model": "qwen3:4b",
+        "timestamp_utc": "2026-12-28T09:41:40.683150+00:00",
+        "evaluation_type": "LTV Accuracy and Format Validation"
+    },
     "results": [
         {
             "test_id": "LTV-AI-001",
