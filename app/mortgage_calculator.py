@@ -18,7 +18,6 @@ def calculate_ltv(loan_amount, property_value):
 
     return ltv
 
-
 if __name__ == "__main__":
 
     # Example mortgage scenario

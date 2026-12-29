@@ -38,7 +38,7 @@ def compare_reports(old_report, new_report):
 
 def compare_test_results(old_report, new_report):
     """
-    Identify changes in individual AI evaluation classifications.
+    Identify changed, newly added, and missing AI evaluation tests.
     """
 
     old_results = {
@@ -53,16 +53,34 @@ def compare_test_results(old_report, new_report):
 
     changes = []
 
+    # Identify changed and newly added tests
     for test_id, new_classification in new_results.items():
 
-        old_classification = old_results.get(test_id)
+        if test_id not in old_results:
 
-        if old_classification != new_classification:
+            changes.append({
+                "test_id": test_id,
+                "previous": "NEW",
+                "current": new_classification
+            })
+
+        elif old_results[test_id] != new_classification:
+
+            changes.append({
+                "test_id": test_id,
+                "previous": old_results[test_id],
+                "current": new_classification
+            })
+
+    # Identify tests missing from the newer report
+    for test_id, old_classification in old_results.items():
+
+        if test_id not in new_results:
 
             changes.append({
                 "test_id": test_id,
                 "previous": old_classification,
-                "current": new_classification
+                "current": "MISSING"
             })
 
     return changes

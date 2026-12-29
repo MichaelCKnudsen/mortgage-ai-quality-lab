@@ -91,3 +91,39 @@ def test_compare_individual_regression():
         "previous": "ACCURACY_FAILURE",
         "current": "PASS"
     } in changes
+
+def test_compare_missing_and_new_tests():
+
+    # Arrange
+    old_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"},
+            {"test_id": "LTV-AI-002", "classification": "ACCURACY_FAILURE"},
+            {"test_id": "LTV-AI-003", "classification": "PASS"}
+        ]
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"},
+            {"test_id": "LTV-AI-003", "classification": "PASS"},
+            {"test_id": "LTV-AI-004", "classification": "PASS"}
+        ]
+    }
+
+    # Act
+    changes = compare_test_results(old_report, new_report)
+
+    # Assert that a missing test is identified
+    assert {
+        "test_id": "LTV-AI-002",
+        "previous": "ACCURACY_FAILURE",
+        "current": "MISSING"
+    } in changes
+
+    # Assert that a new test is identified
+    assert {
+        "test_id": "LTV-AI-004",
+        "previous": "NEW",
+        "current": "PASS"
+    } in changes

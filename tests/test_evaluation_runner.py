@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 
 from app.evaluation_runner import (
     load_test_cases,
@@ -8,6 +9,7 @@ from app.evaluation_runner import (
 )
 
 import pytest
+
 
 def test_load_evaluation_dataset():
 
@@ -49,6 +51,7 @@ def test_load_evaluation_dataset():
         ("The answer is 90%", 90.0, False),
     ],
 )
+
 def test_evaluate_response(ai_answer, expected_ltv, expected_result):
 
     # Act
@@ -67,6 +70,7 @@ def test_evaluate_response(ai_answer, expected_ltv, expected_result):
         ("Incorrect answer", 90.0, "FORMAT_FAILURE"),
     ],
 )
+
 def test_classify_response(
     ai_answer,
     expected_ltv,
@@ -77,8 +81,6 @@ def test_classify_response(
 
     # Assert
     assert result == expected_classification
-
-import json
 
 def test_save_report(tmp_path, monkeypatch):
 
@@ -111,7 +113,7 @@ def test_save_report(tmp_path, monkeypatch):
         "app.evaluation_runner.__file__",
         str(fake_app / "evaluation_runner.py")
     )
-    
+
     # Act
     report_path = save_report(results, summary)
 
