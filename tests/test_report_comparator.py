@@ -1,0 +1,93 @@
+from app.report_comparator import compare_reports, compare_test_results
+
+
+def test_compare_identical_reports():
+
+    # Arrange
+    old_report = {
+        "summary": {
+            "passed": 3,
+            "accuracy_failures": 0,
+            "format_failures": 0
+        }
+    }
+
+    new_report = {
+        "summary": {
+            "passed": 3,
+            "accuracy_failures": 0,
+            "format_failures": 0
+        }
+    }
+
+    # Act
+    result = compare_reports(old_report, new_report)
+
+    # Assert
+    assert result["passed_change"] == 0
+    assert result["accuracy_failures_change"] == 0
+    assert result["format_failures_change"] == 0
+
+def test_compare_accuracy_regression():
+
+    # Arrange
+    old_report = {
+        "summary": {
+            "passed": 3,
+            "accuracy_failures": 0,
+            "format_failures": 0
+        }
+    }
+
+    new_report = {
+        "summary": {
+            "passed": 2,
+            "accuracy_failures": 1,
+            "format_failures": 0
+        }
+    }
+
+    # Act
+    result = compare_reports(old_report, new_report)
+
+    # Assert
+    assert result["passed_change"] == -1
+    assert result["accuracy_failures_change"] == 1
+    assert result["format_failures_change"] == 0
+
+def test_compare_individual_regression():
+
+    # Arrange
+    old_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"},
+            {"test_id": "LTV-AI-002", "classification": "ACCURACY_FAILURE"},
+            {"test_id": "LTV-AI-003", "classification": "PASS"}
+        ]
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "ACCURACY_FAILURE"},
+            {"test_id": "LTV-AI-002", "classification": "PASS"},
+            {"test_id": "LTV-AI-003", "classification": "PASS"}
+        ]
+    }
+
+    # Act
+    changes = compare_test_results(old_report, new_report)
+
+    # Assert
+    assert len(changes) == 2
+
+    assert {
+        "test_id": "LTV-AI-001",
+        "previous": "PASS",
+        "current": "ACCURACY_FAILURE"
+    } in changes
+
+    assert {
+        "test_id": "LTV-AI-002",
+        "previous": "ACCURACY_FAILURE",
+        "current": "PASS"
+    } in changes

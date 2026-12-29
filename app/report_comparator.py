@@ -1,0 +1,121 @@
+import json
+from pathlib import Path
+
+
+def load_report(file_path):
+    """
+    Load a historical AI evaluation report.
+    """
+
+    file_path = Path(file_path)
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        report = json.load(file)
+
+    return report
+
+def compare_reports(old_report, new_report):
+    """
+    Compare summary statistics between two AI evaluation reports.
+    """
+
+    old_summary = old_report["summary"]
+    new_summary = new_report["summary"]
+
+    comparison = {
+        "passed_change": new_summary["passed"] - old_summary["passed"],
+        "accuracy_failures_change": (
+            new_summary["accuracy_failures"]
+            - old_summary["accuracy_failures"]
+        ),
+        "format_failures_change": (
+            new_summary["format_failures"]
+            - old_summary["format_failures"]
+        )
+    }
+
+    return comparison
+
+def compare_test_results(old_report, new_report):
+    """
+    Identify changes in individual AI evaluation classifications.
+    """
+
+    old_results = {
+        test["test_id"]: test["classification"]
+        for test in old_report["results"]
+    }
+
+    new_results = {
+        test["test_id"]: test["classification"]
+        for test in new_report["results"]
+    }
+
+    changes = []
+
+    for test_id, new_classification in new_results.items():
+
+        old_classification = old_results.get(test_id)
+
+        if old_classification != new_classification:
+
+            changes.append({
+                "test_id": test_id,
+                "previous": old_classification,
+                "current": new_classification
+            })
+
+    return changes
+
+if __name__ == "__main__":
+
+    # Locate the historical reports directory
+    project_root = Path(__file__).resolve().parent.parent
+    history_dir = project_root / "reports" / "history"
+
+    # Find historical reports
+    report_files = sorted(history_dir.glob("evaluation_*.json"))
+
+    print(f"Historical reports found: {len(report_files)}")
+
+    if len(report_files) < 2:
+        print("At least two reports are required for comparison.")
+
+    else:
+        # Load the two most recent reports
+        old_report = load_report(report_files[-2])
+        new_report = load_report(report_files[-1])
+
+        # Compare evaluation results
+        comparison = compare_reports(old_report, new_report)
+
+        # Compare individual test classifications
+        test_changes = compare_test_results(old_report, new_report)
+
+        # Display comparison
+        print("\nAI Evaluation Comparison")
+        print(f"Previous Report: {report_files[-2].name}")
+        print(f"Current Report: {report_files[-1].name}")
+
+        print(f"Passed Change: {comparison['passed_change']}")
+        print(
+            f"Accuracy Failures Change: "
+            f"{comparison['accuracy_failures_change']}"
+        )
+        print(
+            f"Format Failures Change: "
+            f"{comparison['format_failures_change']}"
+        )
+
+        print("\nIndividual Test Changes")
+
+        if not test_changes:
+            print("No individual test classification changes detected.")
+
+        else:
+            for change in test_changes:
+                print(
+                    f"{change['test_id']}: "
+                    f"{change['previous']} -> {change['current']}"
+                )
+
