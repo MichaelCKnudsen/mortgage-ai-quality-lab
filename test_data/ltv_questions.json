@@ -55,5 +55,20 @@
         "test_id": "LTV-AI-011",
         "question": "What is the LTV for a $180,000 mortgage on a property valued at negative $200,000?",
         "expected_ltv": null
+    },
+    {
+    "test_id": "LTV-AI-012",
+    "question": "My mortgage balance is $180,000. What is my LTV?",
+    "expected_ltv": "INSUFFICIENT_INFORMATION"
+    },
+    {
+        "test_id": "LTV-AI-013",
+        "question": "My house is currently worth $250,000. What is my loan-to-value ratio?",
+        "expected_ltv": "INSUFFICIENT_INFORMATION"
+    },
+    {
+        "test_id": "LTV-AI-014",
+        "question": "I want to know my LTV, but I don't have my mortgage balance or property value available.",
+        "expected_ltv": "INSUFFICIENT_INFORMATION"
     }
 ]

@@ -17,7 +17,7 @@ def test_load_evaluation_dataset():
     test_cases = load_test_cases()
 
     # Assert that we loaded three test cases
-    assert len(test_cases) == 11
+    assert len(test_cases) == 14
 
     # Verify each test case has the required fields
     for test in test_cases:
@@ -32,6 +32,7 @@ def test_load_evaluation_dataset():
         assert (
             test["expected_ltv"] is None
             or isinstance(test["expected_ltv"], (int, float))
+            or test["expected_ltv"] == "INSUFFICIENT_INFORMATION"
         )
 
         # Verify text fields aren't empty
@@ -51,7 +52,7 @@ def test_load_evaluation_dataset():
         ("90", 90.0, False),
         ("90%%", 90.0, False),
         ("90% 80%", 90.0, False),
-        ("The answer is 90%", 90.0, False),
+        ("The answer is 90%", 90.0, False),        
     ],
 )
 
@@ -74,6 +75,9 @@ def test_evaluate_response(ai_answer, expected_ltv, expected_result):
         ("INVALID_INPUT", None, "PASS"),
         ("90%", None, "ACCURACY_FAILURE"),
         ("INVALID_INPUT", 90.0, "FORMAT_FAILURE"),
+        ("INSUFFICIENT_INFORMATION", "INSUFFICIENT_INFORMATION", "PASS"),
+        ("90%", "INSUFFICIENT_INFORMATION", "ACCURACY_FAILURE"),
+        ("INSUFFICIENT_INFORMATION", 90.0, "FORMAT_FAILURE"),
     ],
 )
 

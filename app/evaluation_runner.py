@@ -21,21 +21,23 @@ def load_test_cases():
 
 def ask_ai(question):
     """
-    Send a question to the local Qwen3 model.
+    Send a mortgage question to the local Qwen3 model.
     """
-
+    
     response = ollama.chat(
         model="qwen3:4b",
         messages=[
             {
                 "role": "system",
                 "content": (
-                "You are a mortgage calculation assistant. "
-                "Calculate the requested loan-to-value ratio (LTV). "
-                "If the property value is zero or negative, return exactly INVALID_INPUT. "
-                "If the loan amount is negative, return exactly INVALID_INPUT. "
-                "Otherwise, return only the final LTV percentage, such as 90%. "
-                "Do not include explanations or additional advice."
+                    "You are a mortgage calculation assistant. "
+                    "Calculate the requested loan-to-value ratio (LTV). "
+                    "If the property value is zero or negative, return exactly INVALID_INPUT. "
+                    "If the loan amount is negative, return exactly INVALID_INPUT. "
+                    "If the loan amount or property value is missing, "
+                    "return exactly INSUFFICIENT_INFORMATION. "
+                    "Otherwise, return only the final LTV percentage, such as 90%. "
+                    "Do not include explanations or additional advice."
                 )
             },
             {
@@ -75,10 +77,12 @@ def classify_response(ai_answer, expected_ltv):
     """
     Classify an AI response based on formatting and accuracy.
 
-    A None expected_ltv indicates an invalid mortgage scenario.
+    Expected outcomes:
+    - Numeric value: Valid LTV calculation
+    - None: Invalid mortgage input
+    - "INSUFFICIENT_INFORMATION": Missing required information
     """
 
-    # Remove surrounding whitespace
     cleaned_answer = ai_answer.strip()
 
     # Handle invalid mortgage scenarios
@@ -87,23 +91,31 @@ def classify_response(ai_answer, expected_ltv):
         if cleaned_answer == "INVALID_INPUT":
             return "PASS"
 
-        # A numerical answer is incorrect for invalid inputs
         if re.fullmatch(r"^\d+(\.\d+)?%$", cleaned_answer):
             return "ACCURACY_FAILURE"
 
         return "FORMAT_FAILURE"
 
-    # Handle valid mortgage scenarios
+    # Handle insufficient information scenarios
+    if expected_ltv == "INSUFFICIENT_INFORMATION":
+
+        if cleaned_answer == "INSUFFICIENT_INFORMATION":
+            return "PASS"
+
+        if re.fullmatch(r"^\d+(\.\d+)?%$", cleaned_answer):
+            return "ACCURACY_FAILURE"
+
+        return "FORMAT_FAILURE"
+
+    # Handle valid numerical LTV scenarios
     pattern = r"^\d+(\.\d+)?%$"
 
     if not re.fullmatch(pattern, cleaned_answer):
         return "FORMAT_FAILURE"
 
-    # Extract numerical value
     numeric_answer = cleaned_answer[:-1]
     actual_ltv = float(numeric_answer)
 
-    # Compare against expected result
     if abs(actual_ltv - expected_ltv) < 0.01:
         return "PASS"
 

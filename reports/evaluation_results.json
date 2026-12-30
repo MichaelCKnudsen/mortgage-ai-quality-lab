@@ -1,7 +1,7 @@
 {
     "metadata": {
         "model": "qwen3:4b",
-        "timestamp_utc": "2026-12-30T06:04:52.619656+00:00",
+        "timestamp_utc": "2026-12-30T07:18:14.047574+00:00",
         "evaluation_type": "LTV Accuracy and Format Validation"
     },
     "results": [
@@ -81,12 +81,33 @@
             "expected_ltv": null,
             "ai_response": "INVALID_INPUT",
             "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-012",
+            "question": "My mortgage balance is $180,000. What is my LTV?",
+            "expected_ltv": "INSUFFICIENT_INFORMATION",
+            "ai_response": "INSUFFICIENT_INFORMATION",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-013",
+            "question": "My house is currently worth $250,000. What is my loan-to-value ratio?",
+            "expected_ltv": "INSUFFICIENT_INFORMATION",
+            "ai_response": "INSUFFICIENT_INFORMATION",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-014",
+            "question": "I want to know my LTV, but I don't have my mortgage balance or property value available.",
+            "expected_ltv": "INSUFFICIENT_INFORMATION",
+            "ai_response": "INSUFFICIENT_INFORMATION",
+            "classification": "PASS"
         }
     ],
     "summary": {
-        "passed": 11,
+        "passed": 14,
         "accuracy_failures": 0,
         "format_failures": 0,
-        "total": 11
+        "total": 14
     }
 }
