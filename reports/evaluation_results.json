@@ -1,7 +1,7 @@
 {
     "metadata": {
         "model": "qwen3:4b",
-        "timestamp_utc": "2026-12-28T09:41:40.683150+00:00",
+        "timestamp_utc": "2026-12-30T06:04:52.619656+00:00",
         "evaluation_type": "LTV Accuracy and Format Validation"
     },
     "results": [
@@ -25,12 +25,68 @@
             "expected_ltv": 110.0,
             "ai_response": "110%",
             "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-004",
+            "question": "If I have paid off my mortgage completely and my home is worth $250,000, what is my LTV?",
+            "expected_ltv": 0.0,
+            "ai_response": "0%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-005",
+            "question": "What is the LTV for a $300,000 loan on a property valued at $300,000?",
+            "expected_ltv": 100.0,
+            "ai_response": "100%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-006",
+            "question": "Calculate the LTV for a $125,000 mortgage on a $250,000 home.",
+            "expected_ltv": 50.0,
+            "ai_response": "50%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-007",
+            "question": "A property is worth $240,000 and the mortgage balance is $210,000. What percentage is the LTV?",
+            "expected_ltv": 87.5,
+            "ai_response": "87.5%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-008",
+            "question": "I owe $150,000 on a house currently valued at $200,000. What percentage of the property's value is financed?",
+            "expected_ltv": 75.0,
+            "ai_response": "75%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-009",
+            "question": "What is the LTV for a $180,000 mortgage on a property worth $0?",
+            "expected_ltv": null,
+            "ai_response": "INVALID_INPUT",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-010",
+            "question": "Calculate the LTV for a negative $180,000 loan on a $200,000 property.",
+            "expected_ltv": null,
+            "ai_response": "INVALID_INPUT",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-011",
+            "question": "What is the LTV for a $180,000 mortgage on a property valued at negative $200,000?",
+            "expected_ltv": null,
+            "ai_response": "INVALID_INPUT",
+            "classification": "PASS"
         }
     ],
     "summary": {
-        "passed": 3,
+        "passed": 11,
         "accuracy_failures": 0,
         "format_failures": 0,
-        "total": 3
+        "total": 11
     }
 }

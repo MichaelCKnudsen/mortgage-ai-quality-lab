@@ -14,4 +14,46 @@
         "question": "My mortgage balance is $220,000 and my property is worth $200,000. What is my LTV?",
         "expected_ltv": 110.0
     }
+    ,
+    {
+        "test_id": "LTV-AI-004",
+        "question": "If I have paid off my mortgage completely and my home is worth $250,000, what is my LTV?",
+        "expected_ltv": 0.0
+    },
+    {
+        "test_id": "LTV-AI-005",
+        "question": "What is the LTV for a $300,000 loan on a property valued at $300,000?",
+        "expected_ltv": 100.0
+    },
+    {
+        "test_id": "LTV-AI-006",
+        "question": "Calculate the LTV for a $125,000 mortgage on a $250,000 home.",
+        "expected_ltv": 50.0
+    },
+    {
+        "test_id": "LTV-AI-007",
+        "question": "A property is worth $240,000 and the mortgage balance is $210,000. What percentage is the LTV?",
+        "expected_ltv": 87.5
+    },
+    {
+        "test_id": "LTV-AI-008",
+        "question": "I owe $150,000 on a house currently valued at $200,000. What percentage of the property's value is financed?",
+        "expected_ltv": 75.0
+    }
+    ,
+    {
+        "test_id": "LTV-AI-009",
+        "question": "What is the LTV for a $180,000 mortgage on a property worth $0?",
+        "expected_ltv": null
+    },
+    {
+        "test_id": "LTV-AI-010",
+        "question": "Calculate the LTV for a negative $180,000 loan on a $200,000 property.",
+        "expected_ltv": null
+    },
+    {
+        "test_id": "LTV-AI-011",
+        "question": "What is the LTV for a $180,000 mortgage on a property valued at negative $200,000?",
+        "expected_ltv": null
+    }
 ]

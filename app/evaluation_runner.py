@@ -30,10 +30,12 @@ def ask_ai(question):
             {
                 "role": "system",
                 "content": (
-                    "You are a mortgage calculation assistant. "
-                    "Calculate the requested loan-to-value ratio. "
-                    "Return only the final percentage, such as 90%. "
-                    "Do not include explanations or additional advice."
+                "You are a mortgage calculation assistant. "
+                "Calculate the requested loan-to-value ratio (LTV). "
+                "If the property value is zero or negative, return exactly INVALID_INPUT. "
+                "If the loan amount is negative, return exactly INVALID_INPUT. "
+                "Otherwise, return only the final LTV percentage, such as 90%. "
+                "Do not include explanations or additional advice."
                 )
             },
             {
@@ -72,15 +74,28 @@ def evaluate_response(ai_answer, expected_ltv):
 def classify_response(ai_answer, expected_ltv):
     """
     Classify an AI response based on formatting and accuracy.
+
+    A None expected_ltv indicates an invalid mortgage scenario.
     """
 
     # Remove surrounding whitespace
     cleaned_answer = ai_answer.strip()
 
-    # Require a number followed by exactly one percentage symbol
+    # Handle invalid mortgage scenarios
+    if expected_ltv is None:
+
+        if cleaned_answer == "INVALID_INPUT":
+            return "PASS"
+
+        # A numerical answer is incorrect for invalid inputs
+        if re.fullmatch(r"^\d+(\.\d+)?%$", cleaned_answer):
+            return "ACCURACY_FAILURE"
+
+        return "FORMAT_FAILURE"
+
+    # Handle valid mortgage scenarios
     pattern = r"^\d+(\.\d+)?%$"
 
-    # Check formatting first
     if not re.fullmatch(pattern, cleaned_answer):
         return "FORMAT_FAILURE"
 
@@ -88,7 +103,7 @@ def classify_response(ai_answer, expected_ltv):
     numeric_answer = cleaned_answer[:-1]
     actual_ltv = float(numeric_answer)
 
-    # Check accuracy
+    # Compare against expected result
     if abs(actual_ltv - expected_ltv) < 0.01:
         return "PASS"
 
