@@ -43,6 +43,61 @@ The current dataset contains 14 mortgage evaluation scenarios.
 
 The framework evaluates both numerical accuracy and compliance with predefined response requirements.
 
+## Getting Started
+
+### Prerequisites
+
+- Python 3.15.2
+- Git
+- Ollama installed locally
+- Qwen3 4B model downloaded through Ollama
+
+### Installation
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/MichaelCKnudsen/mortgage-ai-quality-lab.git
+```
+
+Navigate into the project:
+
+```powershell
+cd mortgage-ai-quality-lab
+```
+
+Create a Python virtual environment:
+
+```powershell
+python -m venv .venv
+```
+
+Activate the environment in PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the Python dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### Local AI Setup
+
+Install Ollama separately, then download the model:
+
+```powershell
+ollama pull qwen3:4b
+```
+
+The local Ollama service must be running before executing
+live AI evaluations.
+
+The automated pytest tests can be run without making
+live requests to the AI model.
+
 ## Automated Testing
 
 The project includes 37 automated pytest tests covering:
