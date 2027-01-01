@@ -67,6 +67,11 @@ def compare_test_results(old_report, new_report):
             raise ValueError("Invalid results type: expected a list")
 
         for test in report["results"]:
+
+            # Validate scenario data type
+            if not isinstance(test, dict):
+                raise ValueError("Invalid scenario type: expected a dictionary")
+
             # Validate required test ID
             if "test_id" not in test:
                 raise ValueError("Missing test_id in evaluation report")

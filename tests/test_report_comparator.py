@@ -274,3 +274,19 @@ def test_compare_invalid_results_type():
     # Act and Assert
     with pytest.raises(ValueError, match="Invalid results type"):
         compare_test_results(old_report, new_report)
+
+def test_compare_invalid_scenario_type():
+    # Arrange
+    old_report = {
+        "results": []
+    }
+
+    new_report = {
+        "results": [
+            "INVALID_SCENARIO"
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Invalid scenario type"):
+        compare_test_results(old_report, new_report)
