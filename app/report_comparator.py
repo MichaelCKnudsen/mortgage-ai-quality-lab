@@ -63,8 +63,10 @@ def compare_test_results(old_report, new_report):
         if "results" not in report:
             raise ValueError("Missing results field in evaluation report")
 
-        for test in report["results"]:
+        if not isinstance(report["results"], list):
+            raise ValueError("Invalid results type: expected a list")
 
+        for test in report["results"]:
             # Validate required test ID
             if "test_id" not in test:
                 raise ValueError("Missing test_id in evaluation report")

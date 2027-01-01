@@ -260,3 +260,17 @@ def test_compare_missing_results_field():
     # Act and Assert
     with pytest.raises(ValueError, match="Missing results"):
         compare_test_results(old_report, new_report)
+
+def test_compare_invalid_results_type():
+    # Arrange
+    old_report = {
+        "results": []
+    }
+
+    new_report = {
+        "results": "INVALID_DATA"
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Invalid results type"):
+        compare_test_results(old_report, new_report)
