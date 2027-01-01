@@ -224,3 +224,6 @@ __marimo__/
 
 # Generated historical AI evaluation reports
 reports/history/*.json
+
+# Ignore the pytest command reference file
+/pytest_command_reference.txt

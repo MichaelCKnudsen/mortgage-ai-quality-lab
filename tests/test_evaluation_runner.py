@@ -287,3 +287,23 @@ def test_classify_final_answer_exact_tolerance_boundary():
 
     # Assert
     assert classification == "ACCURACY_AND_FORMAT_FAILURE"
+
+@pytest.mark.parametrize(
+    "ai_answer, expected_result",
+    [
+        ("90.00000005%", True),   # Below tolerance
+        ("90.00000020%", False),  # Above tolerance
+    ],
+)
+def test_evaluate_response_tolerance_boundaries(
+    ai_answer,
+    expected_result
+):
+    # Arrange
+    expected_ltv = 90.0
+
+    # Act
+    result = evaluate_response(ai_answer, expected_ltv)
+
+    # Assert
+    assert result is expected_result
