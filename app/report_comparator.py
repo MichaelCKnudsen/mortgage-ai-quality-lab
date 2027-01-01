@@ -43,17 +43,28 @@ def compare_reports(old_report, new_report):
 def compare_test_results(old_report, new_report):
     """
     Identify changed, newly added, and missing AI evaluation tests.
+    Reject reports containing duplicate test IDs.
     """
 
-    old_results = {
-        test["test_id"]: test["classification"]
-        for test in old_report["results"]
-    }
+    def build_results_lookup(report):
+        """
+        Build a lookup of test classifications.
+        Reject duplicate test IDs.
+        """
+        results = {}
 
-    new_results = {
-        test["test_id"]: test["classification"]
-        for test in new_report["results"]
-    }
+        for test in report["results"]:
+            test_id = test["test_id"]
+
+            if test_id in results:
+                raise ValueError(f"Duplicate test_id: {test_id}")
+
+            results[test_id] = test["classification"]
+
+        return results
+
+    old_results = build_results_lookup(old_report)
+    new_results = build_results_lookup(new_report)
 
     changes = []
 

@@ -1,3 +1,4 @@
+import pytest
 from app.report_comparator import compare_reports, compare_test_results
 
 
@@ -158,3 +159,22 @@ def test_compare_new_failure_classification():
     assert comparison["accuracy_failures_change"] == 0
     assert comparison["format_failures_change"] == 0
     assert comparison["accuracy_and_format_failures_change"] == 1
+
+def test_compare_duplicate_test_ids():
+    # Arrange
+    old_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"},
+            {"test_id": "LTV-AI-001", "classification": "ACCURACY_FAILURE"}
+        ]
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"}
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Duplicate test_id"):
+        compare_test_results(old_report, new_report)
