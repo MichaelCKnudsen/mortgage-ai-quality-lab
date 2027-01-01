@@ -54,10 +54,19 @@ def compare_test_results(old_report, new_report):
         results = {}
 
         for test in report["results"]:
+
+            if "test_id" not in test:
+                raise ValueError("Missing test_id in evaluation report")
+
             test_id = test["test_id"]
 
             if test_id in results:
                 raise ValueError(f"Duplicate test_id: {test_id}")
+
+            if "classification" not in test:
+                raise ValueError(
+                    f"Missing classification for test_id: {test_id}"
+                )
 
             results[test_id] = test["classification"]
 

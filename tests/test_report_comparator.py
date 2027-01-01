@@ -178,3 +178,39 @@ def test_compare_duplicate_test_ids():
     # Act and Assert
     with pytest.raises(ValueError, match="Duplicate test_id"):
         compare_test_results(old_report, new_report)
+
+def test_compare_missing_classification():
+    # Arrange
+    old_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"}
+        ]
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": "LTV-AI-001"}
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Missing classification"):
+        compare_test_results(old_report, new_report)
+
+def test_compare_missing_test_id():
+    # Arrange
+    old_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"}
+        ]
+    }
+
+    new_report = {
+        "results": [
+            {"classification": "PASS"}
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Missing test_id"):
+        compare_test_results(old_report, new_report)
