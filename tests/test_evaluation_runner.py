@@ -215,3 +215,42 @@ def test_summarize_results():
         "accuracy_and_format_failures": 1,
         "total": 5
     }
+
+def test_summarize_empty_results():
+    # Arrange
+    results = []
+
+    # Act
+    summary = summarize_results(results)
+
+    # Assert
+    assert summary == {
+        "passed": 0,
+        "accuracy_failures": 0,
+        "format_failures": 0,
+        "accuracy_and_format_failures": 0,
+        "total": 0
+    }
+
+def test_summarize_unknown_classification():
+    # Arrange
+    results = [
+        {"classification": "UNKNOWN_FAILURE"}
+    ]
+
+    # Act and Assert
+    with pytest.raises(
+        ValueError,
+        match="Unknown classification: UNKNOWN_FAILURE"
+    ):
+        summarize_results(results)
+
+def test_summarize_missing_classification():
+    # Arrange
+    results = [
+        {"test_id": "LTV-AI-001"}
+    ]
+
+    # Act and Assert
+    with pytest.raises(KeyError, match="classification"):
+        summarize_results(results)
