@@ -43,32 +43,51 @@ def compare_reports(old_report, new_report):
 def compare_test_results(old_report, new_report):
     """
     Identify changed, newly added, and missing AI evaluation tests.
-    Reject reports containing duplicate test IDs.
+    Validate required fields, duplicate IDs, and classifications.
     """
+
+    valid_classifications = {
+        "PASS",
+        "ACCURACY_FAILURE",
+        "FORMAT_FAILURE",
+        "ACCURACY_AND_FORMAT_FAILURE"
+    }
 
     def build_results_lookup(report):
         """
         Build a lookup of test classifications.
-        Reject duplicate test IDs.
+        Reject duplicate IDs, missing fields, and invalid classifications.
         """
         results = {}
 
         for test in report["results"]:
 
+            # Validate required test ID
             if "test_id" not in test:
                 raise ValueError("Missing test_id in evaluation report")
 
             test_id = test["test_id"]
 
+            # Detect duplicate test IDs
             if test_id in results:
                 raise ValueError(f"Duplicate test_id: {test_id}")
 
+            # Validate required classification
             if "classification" not in test:
                 raise ValueError(
                     f"Missing classification for test_id: {test_id}"
                 )
 
-            results[test_id] = test["classification"]
+            classification = test["classification"]
+
+            # Reject unsupported classification values
+            if classification not in valid_classifications:
+                raise ValueError(
+                    f"Invalid classification for test_id {test_id}: "
+                    f"{classification}"
+                )
+
+            results[test_id] = classification
 
         return results
 

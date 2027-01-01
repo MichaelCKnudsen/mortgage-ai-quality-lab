@@ -214,3 +214,21 @@ def test_compare_missing_test_id():
     # Act and Assert
     with pytest.raises(ValueError, match="Missing test_id"):
         compare_test_results(old_report, new_report)
+
+def test_compare_invalid_classification():
+    # Arrange
+    old_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "PASS"}
+        ]
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": "UNKNOWN"}
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Invalid classification"):
+        compare_test_results(old_report, new_report)
