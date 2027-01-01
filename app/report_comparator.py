@@ -60,6 +60,9 @@ def compare_test_results(old_report, new_report):
         """
         results = {}
 
+        if "results" not in report:
+            raise ValueError("Missing results field in evaluation report")
+
         for test in report["results"]:
 
             # Validate required test ID

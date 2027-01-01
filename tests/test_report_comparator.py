@@ -232,3 +232,31 @@ def test_compare_invalid_classification():
     # Act and Assert
     with pytest.raises(ValueError, match="Invalid classification"):
         compare_test_results(old_report, new_report)
+
+def test_compare_empty_reports():
+    # Arrange
+    old_report = {
+        "results": []
+    }
+
+    new_report = {
+        "results": []
+    }
+
+    # Act
+    changes = compare_test_results(old_report, new_report)
+
+    # Assert
+    assert changes == []
+
+def test_compare_missing_results_field():
+    # Arrange
+    old_report = {
+        "results": []
+    }
+
+    new_report = {}
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Missing results"):
+        compare_test_results(old_report, new_report)
