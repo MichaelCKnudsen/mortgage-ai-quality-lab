@@ -4,6 +4,9 @@ import ollama
 import re
 from datetime import datetime, timezone
 
+# Maximum permitted difference in LTV percentage points
+LTV_TOLERANCE = 0.0000001
+
 
 def load_test_cases():
     """
@@ -17,7 +20,6 @@ def load_test_cases():
         test_cases = json.load(file)
 
     return test_cases
-
 
 def ask_ai(question):
     """
@@ -71,7 +73,7 @@ def evaluate_response(ai_answer, expected_ltv):
     actual_ltv = float(numeric_answer)
 
     # Compare against expected result
-    return abs(actual_ltv - expected_ltv) < 0.01
+    return abs(actual_ltv - expected_ltv) < LTV_TOLERANCE
 
 def classify_response(ai_answer, expected_ltv):
     """
@@ -107,16 +109,37 @@ def classify_response(ai_answer, expected_ltv):
 
         return "FORMAT_FAILURE"
 
-    # Handle valid numerical LTV scenarios
+        # Handle valid numerical LTV scenarios
     pattern = r"^\d+(\.\d+)?%$"
 
     if not re.fullmatch(pattern, cleaned_answer):
+
+        # Look for an explicitly identified final answer.
+        final_answer_pattern = (
+            r"(?:the\s+)?final\s+answer\s*(?:is|:)\s*"
+            r"(\d+(?:\.\d+)?)%"
+        )
+
+        matches = re.findall(
+            final_answer_pattern,
+            cleaned_answer,
+            flags=re.IGNORECASE
+        )
+
+        # Only classify numerical accuracy when exactly one
+        # explicit final answer is identifiable.
+        if len(matches) == 1:
+            final_ltv = float(matches[0])
+
+            if abs(final_ltv - expected_ltv) >= LTV_TOLERANCE:
+                return "ACCURACY_AND_FORMAT_FAILURE"
+
         return "FORMAT_FAILURE"
 
     numeric_answer = cleaned_answer[:-1]
     actual_ltv = float(numeric_answer)
 
-    if abs(actual_ltv - expected_ltv) < 0.01:
+    if abs(actual_ltv - expected_ltv) < LTV_TOLERANCE:
         return "PASS"
 
     return "ACCURACY_FAILURE"
@@ -168,13 +191,41 @@ def save_report(results, summary):
 
     return report_path
 
+def summarize_results(results):
+    """
+    Calculate evaluation summary counts from individual results.
+    """
+
+    summary = {
+        "passed": 0,
+        "accuracy_failures": 0,
+        "format_failures": 0,
+        "accuracy_and_format_failures": 0,
+        "total": len(results)
+    }
+
+    classification_keys = {
+        "PASS": "passed",
+        "ACCURACY_FAILURE": "accuracy_failures",
+        "FORMAT_FAILURE": "format_failures",
+        "ACCURACY_AND_FORMAT_FAILURE": "accuracy_and_format_failures"
+    }
+
+    for result in results:
+        classification = result["classification"]
+
+        if classification not in classification_keys:
+            raise ValueError(
+                f"Unknown classification: {classification}"
+            )
+
+        summary[classification_keys[classification]] += 1
+
+    return summary
+
 if __name__ == "__main__":
 
     test_cases = load_test_cases()
-
-    passed = 0
-    accuracy_failures = 0
-    format_failures = 0
 
     results = []
 
@@ -206,31 +257,16 @@ if __name__ == "__main__":
             "classification": classification
         })
 
-        if classification == "PASS":
-            passed += 1
-
-        elif classification == "ACCURACY_FAILURE":
-            accuracy_failures += 1
-
-        elif classification == "FORMAT_FAILURE":
-            format_failures += 1
-
         print("-" * 50)
 
-    total = passed + accuracy_failures + format_failures
-
-    summary = {
-        "passed": passed,
-        "accuracy_failures": accuracy_failures,
-        "format_failures": format_failures,
-        "total": total
-    }
+    summary = summarize_results(results)
 
     print("\nAI Evaluation Summary")
-    print(f"Passed: {passed}")
-    print(f"Accuracy Failures: {accuracy_failures}")
-    print(f"Format Failures: {format_failures}")
-    print(f"Total: {total}")
+    print(f"Passed: {summary['passed']}")
+    print(f"Accuracy Failures: {summary['accuracy_failures']}")
+    print(f"Format Failures: {summary['format_failures']}")
+    print(f"Accuracy and Format Failures: {summary['accuracy_and_format_failures']}")
+    print(f"Total: {summary['total']}")
 
     # Save evaluation results
     report_path = save_report(results, summary)

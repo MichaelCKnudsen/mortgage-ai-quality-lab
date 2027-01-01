@@ -70,5 +70,30 @@
         "test_id": "LTV-AI-014",
         "question": "I want to know my LTV, but I don't have my mortgage balance or property value available.",
         "expected_ltv": "INSUFFICIENT_INFORMATION"
+    },
+    {
+        "test_id": "LTV-AI-015",
+        "question": "What is the LTV for a $1 mortgage on a property valued at $200,000?",
+        "expected_ltv": 0.0005
+    },
+    {
+        "test_id": "LTV-AI-016",
+        "question": "Calculate the LTV for a $199,999 mortgage on a $200,000 property.",
+        "expected_ltv": 99.9995
+    },
+    {
+        "test_id": "LTV-AI-017",
+        "question": "What is the LTV for a $200,001 mortgage on a property worth $200,000?",
+        "expected_ltv": 100.0005
+    },
+    {
+        "test_id": "LTV-AI-018",
+        "question": "Calculate the LTV for a $1 loan on a property valued at $1.",
+        "expected_ltv": 100.0
+    },
+    {
+        "test_id": "LTV-AI-019",
+        "question": "What is the LTV for a $99,999,999 mortgage on a $100,000,000 property?",
+        "expected_ltv": 99.999999
     }
 ]

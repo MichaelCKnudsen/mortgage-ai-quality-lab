@@ -127,3 +127,34 @@ def test_compare_missing_and_new_tests():
         "previous": "NEW",
         "current": "PASS"
     } in changes
+
+def test_compare_new_failure_classification():
+    # Arrange: Historical report using the original classifications
+    old_report = {
+        "summary": {
+            "passed": 2,
+            "accuracy_failures": 0,
+            "format_failures": 1,
+            "total": 3
+        }
+    }
+
+    # New report includes the fourth classification
+    new_report = {
+        "summary": {
+            "passed": 1,
+            "accuracy_failures": 0,
+            "format_failures": 1,
+            "accuracy_and_format_failures": 1,
+            "total": 3
+        }
+    }
+
+    # Act
+    comparison = compare_reports(old_report, new_report)
+
+    # Assert
+    assert comparison["passed_change"] == -1
+    assert comparison["accuracy_failures_change"] == 0
+    assert comparison["format_failures_change"] == 0
+    assert comparison["accuracy_and_format_failures_change"] == 1

@@ -31,7 +31,11 @@ def compare_reports(old_report, new_report):
         "format_failures_change": (
             new_summary["format_failures"]
             - old_summary["format_failures"]
-        )
+        ),
+        "accuracy_and_format_failures_change": (
+            new_summary.get("accuracy_and_format_failures", 0)
+            - old_summary.get("accuracy_and_format_failures", 0)
+        ),
     }
 
     return comparison
@@ -124,6 +128,10 @@ if __name__ == "__main__":
             f"Format Failures Change: "
             f"{comparison['format_failures_change']}"
         )
+        print(
+            f"Accuracy and Format Failures Change: "
+            f"{comparison['accuracy_and_format_failures_change']}"
+        )
 
         print("\nIndividual Test Changes")
 
@@ -136,4 +144,3 @@ if __name__ == "__main__":
                     f"{change['test_id']}: "
                     f"{change['previous']} -> {change['current']}"
                 )
-

@@ -6,38 +6,44 @@ from app.evaluation_runner import (
     evaluate_response,
     classify_response,
     save_report,
+    summarize_results
 )
 
 import pytest
 
 
 def test_load_evaluation_dataset():
-
     # Arrange and Act
     test_cases = load_test_cases()
 
-    # Assert that we loaded three test cases
-    assert len(test_cases) == 14
+    # Verify that the dataset is not empty
+    assert len(test_cases) > 0
 
-    # Verify each test case has the required fields
-    for test in test_cases:
+    # Verify required fields and their values
+    for test_case in test_cases:
+        assert "test_id" in test_case
+        assert "question" in test_case
+        assert "expected_ltv" in test_case
 
-        assert "test_id" in test
-        assert "question" in test
-        assert "expected_ltv" in test
+        # Verify text fields are nonempty strings
+        assert isinstance(test_case["test_id"], str)
+        assert isinstance(test_case["question"], str)
 
-        # Verify required fields contain appropriate data
-        assert isinstance(test["test_id"], str)
-        assert isinstance(test["question"], str)
+        assert test_case["test_id"].strip()
+        assert test_case["question"].strip()
+
+        # Verify expected LTV has an appropriate type or value
+        expected_ltv = test_case["expected_ltv"]
+
         assert (
-            test["expected_ltv"] is None
-            or isinstance(test["expected_ltv"], (int, float))
-            or test["expected_ltv"] == "INSUFFICIENT_INFORMATION"
+            expected_ltv is None
+            or isinstance(expected_ltv, (int, float))
+            or expected_ltv == "INSUFFICIENT_INFORMATION"
         )
 
-        # Verify text fields aren't empty
-        assert test["test_id"].strip()
-        assert test["question"].strip()
+    # Verify test IDs are unique
+    test_ids = [test_case["test_id"] for test_case in test_cases]
+    assert len(test_ids) == len(set(test_ids))
 
 @pytest.mark.parametrize(
     "ai_answer, expected_ltv, expected_result",
@@ -55,7 +61,6 @@ def test_load_evaluation_dataset():
         ("The answer is 90%", 90.0, False),        
     ],
 )
-
 def test_evaluate_response(ai_answer, expected_ltv, expected_result):
 
     # Act
@@ -63,6 +68,22 @@ def test_evaluate_response(ai_answer, expected_ltv, expected_result):
 
     # Assert
     assert result == expected_result
+
+@pytest.mark.parametrize(
+    "ai_answer, expected_ltv, expected_result",
+    [
+        ("0.0005%", 0.0005, True),
+        ("0%", 0.0005, False),
+        ("99.9995%", 99.9995, True),
+        ("100%", 99.9995, False),
+        ("100.0005%", 100.0005, True),
+        ("100%", 100.0005, False),
+        ("99.999999%", 99.999999, True),
+        ("100%", 99.999999, False),
+    ],
+)
+def test_boundary_value_accuracy(ai_answer, expected_ltv, expected_result):
+    assert evaluate_response(ai_answer, expected_ltv) == expected_result
 
 @pytest.mark.parametrize(
     "ai_answer, expected_ltv, expected_classification",
@@ -78,6 +99,10 @@ def test_evaluate_response(ai_answer, expected_ltv, expected_result):
         ("INSUFFICIENT_INFORMATION", "INSUFFICIENT_INFORMATION", "PASS"),
         ("90%", "INSUFFICIENT_INFORMATION", "ACCURACY_FAILURE"),
         ("INSUFFICIENT_INFORMATION", 90.0, "FORMAT_FAILURE"),
+        ("The final answer is 90%.", 90.0, "FORMAT_FAILURE"),
+        ("The final answer is 85%.", 90.0, "ACCURACY_AND_FORMAT_FAILURE"),
+        ("Calculation: 90%. Final answer: 100%.", 90.0, "ACCURACY_AND_FORMAT_FAILURE"),
+        ("90% or possibly 85%.", 90.0, "FORMAT_FAILURE"),
     ],
 )
 
@@ -112,7 +137,7 @@ def test_save_report(tmp_path, monkeypatch):
     }
 
     # Redirect report output to a temporary directory
-        # Create a temporary project structure
+    # Create a temporary project structure
     fake_project = tmp_path / "project"
     fake_app = fake_project / "app"
 
@@ -168,3 +193,25 @@ def test_save_report(tmp_path, monkeypatch):
 
     # Verify historical and latest reports match
     assert historical_data == report_data
+
+def test_summarize_results():
+    # Arrange
+    results = [
+        {"classification": "PASS"},
+        {"classification": "PASS"},
+        {"classification": "ACCURACY_FAILURE"},
+        {"classification": "FORMAT_FAILURE"},
+        {"classification": "ACCURACY_AND_FORMAT_FAILURE"}
+    ]
+
+    # Act
+    summary = summarize_results(results)
+
+    # Assert
+    assert summary == {
+        "passed": 2,
+        "accuracy_failures": 1,
+        "format_failures": 1,
+        "accuracy_and_format_failures": 1,
+        "total": 5
+    }
