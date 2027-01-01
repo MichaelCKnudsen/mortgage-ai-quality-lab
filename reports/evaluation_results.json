@@ -1,7 +1,7 @@
 {
     "metadata": {
         "model": "qwen3:4b",
-        "timestamp_utc": "2026-12-30T07:18:14.047574+00:00",
+        "timestamp_utc": "2026-12-31T23:19:41.668698+00:00",
         "evaluation_type": "LTV Accuracy and Format Validation"
     },
     "results": [
@@ -102,12 +102,48 @@
             "expected_ltv": "INSUFFICIENT_INFORMATION",
             "ai_response": "INSUFFICIENT_INFORMATION",
             "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-015",
+            "question": "What is the LTV for a $1 mortgage on a property valued at $200,000?",
+            "expected_ltv": 0.0005,
+            "ai_response": "0.0005%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-016",
+            "question": "Calculate the LTV for a $199,999 mortgage on a $200,000 property.",
+            "expected_ltv": 99.9995,
+            "ai_response": "99.9995%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-017",
+            "question": "What is the LTV for a $200,001 mortgage on a property worth $200,000?",
+            "expected_ltv": 100.0005,
+            "ai_response": "100.0005%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-018",
+            "question": "Calculate the LTV for a $1 loan on a property valued at $1.",
+            "expected_ltv": 100.0,
+            "ai_response": "100%",
+            "classification": "PASS"
+        },
+        {
+            "test_id": "LTV-AI-019",
+            "question": "What is the LTV for a $99,999,999 mortgage on a $100,000,000 property?",
+            "expected_ltv": 99.999999,
+            "ai_response": "The LTV (Loan-to-Value) ratio is calculated by dividing the mortgage amount by the property value and multiplying by 100 to express it as a percentage.\n\nGiven:\n- Mortgage amount = $99,999,999\n- Property value = $100,000,000\n\n$$\n\\text{LTV} = \\left( \\frac{99,999,999}{100,000,000} \\right) \\times 100 = 99.999999\\%\n$$\n\nAll conditions for valid input are satisfied (property value and mortgage amount are positive and provided), so no error checks are needed.\n\n**Final Answer:**  \n99.999999%",
+            "classification": "FORMAT_FAILURE"
         }
     ],
     "summary": {
-        "passed": 14,
+        "passed": 18,
         "accuracy_failures": 0,
-        "format_failures": 0,
-        "total": 14
+        "format_failures": 1,
+        "accuracy_and_format_failures": 0,
+        "total": 19
     }
 }
