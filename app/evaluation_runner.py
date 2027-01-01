@@ -3,6 +3,7 @@ from pathlib import Path
 import ollama
 import re
 from datetime import datetime, timezone
+from decimal import Decimal
 
 # Maximum permitted difference in LTV percentage points
 LTV_TOLERANCE = 0.0000001
@@ -69,11 +70,13 @@ def evaluate_response(ai_answer, expected_ltv):
     # Remove the percentage symbol
     numeric_answer = cleaned_answer[:-1]
 
-    # Convert to a number
-    actual_ltv = float(numeric_answer)
+    # Convert to Decimal for precise numerical comparisons
+    actual_ltv = Decimal(numeric_answer)
+    expected_value = Decimal(str(expected_ltv))
+    tolerance = Decimal(str(LTV_TOLERANCE))
 
     # Compare against expected result
-    return abs(actual_ltv - expected_ltv) < LTV_TOLERANCE
+    return abs(actual_ltv - expected_value) < tolerance
 
 def classify_response(ai_answer, expected_ltv):
     """
@@ -109,7 +112,7 @@ def classify_response(ai_answer, expected_ltv):
 
         return "FORMAT_FAILURE"
 
-        # Handle valid numerical LTV scenarios
+    # Handle valid numerical LTV scenarios
     pattern = r"^\d+(\.\d+)?%$"
 
     if not re.fullmatch(pattern, cleaned_answer):
@@ -129,17 +132,21 @@ def classify_response(ai_answer, expected_ltv):
         # Only classify numerical accuracy when exactly one
         # explicit final answer is identifiable.
         if len(matches) == 1:
-            final_ltv = float(matches[0])
+            final_ltv = Decimal(matches[0])
+            expected_value = Decimal(str(expected_ltv))
+            tolerance = Decimal(str(LTV_TOLERANCE))
 
-            if abs(final_ltv - expected_ltv) >= LTV_TOLERANCE:
+            if abs(final_ltv - expected_value) >= tolerance:
                 return "ACCURACY_AND_FORMAT_FAILURE"
 
         return "FORMAT_FAILURE"
 
     numeric_answer = cleaned_answer[:-1]
-    actual_ltv = float(numeric_answer)
+    actual_ltv = Decimal(numeric_answer)
+    expected_value = Decimal(str(expected_ltv))
+    tolerance = Decimal(str(LTV_TOLERANCE))
 
-    if abs(actual_ltv - expected_ltv) < LTV_TOLERANCE:
+    if abs(actual_ltv - expected_value) < tolerance:
         return "PASS"
 
     return "ACCURACY_FAILURE"

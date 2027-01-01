@@ -254,3 +254,36 @@ def test_summarize_missing_classification():
     # Act and Assert
     with pytest.raises(KeyError, match="classification"):
         summarize_results(results)
+
+def test_evaluate_response_exact_tolerance_boundary():
+    # Arrange
+    ai_answer = "90.0000001%"
+    expected_ltv = 90.0
+
+    # Act
+    result = evaluate_response(ai_answer, expected_ltv)
+
+    # Assert
+    assert result is False
+
+def test_classify_response_exact_tolerance_boundary():
+    # Arrange
+    ai_answer = "90.0000001%"
+    expected_ltv = 90.0
+
+    # Act
+    classification = classify_response(ai_answer, expected_ltv)
+
+    # Assert
+    assert classification == "ACCURACY_FAILURE"
+
+def test_classify_final_answer_exact_tolerance_boundary():
+    # Arrange
+    ai_answer = "The final answer is 90.0000001%."
+    expected_ltv = 90.0
+
+    # Act
+    classification = classify_response(ai_answer, expected_ltv)
+
+    # Assert
+    assert classification == "ACCURACY_AND_FORMAT_FAILURE"
