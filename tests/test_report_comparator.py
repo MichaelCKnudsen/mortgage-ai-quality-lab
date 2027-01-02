@@ -290,3 +290,35 @@ def test_compare_invalid_scenario_type():
     # Act and Assert
     with pytest.raises(ValueError, match="Invalid scenario type"):
         compare_test_results(old_report, new_report)
+
+def test_compare_invalid_test_id_type():
+    # Arrange
+    old_report = {
+        "results": []
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": 123, "classification": "PASS"}
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Invalid test_id type"):
+        compare_test_results(old_report, new_report)
+
+def test_compare_invalid_classification_type():
+    # Arrange
+    old_report = {
+        "results": []
+    }
+
+    new_report = {
+        "results": [
+            {"test_id": "LTV-AI-001", "classification": 123}
+        ]
+    }
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="Invalid classification type"):
+        compare_test_results(old_report, new_report)

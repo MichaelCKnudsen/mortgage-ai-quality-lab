@@ -78,6 +78,13 @@ def compare_test_results(old_report, new_report):
 
             test_id = test["test_id"]
 
+            # Validate test ID data type
+            if not isinstance(test_id, str):
+                raise ValueError(
+                    f"Invalid test_id type: expected a string, "
+                    f"got {type(test_id).__name__}"
+                )
+
             # Detect duplicate test IDs
             if test_id in results:
                 raise ValueError(f"Duplicate test_id: {test_id}")
@@ -89,6 +96,13 @@ def compare_test_results(old_report, new_report):
                 )
 
             classification = test["classification"]
+
+            # Validate classification data type
+            if not isinstance(classification, str):
+                raise ValueError(
+                    f"Invalid classification type for test_id {test_id}: "
+                    f"expected a string, got {type(classification).__name__}"
+                )
 
             # Reject unsupported classification values
             if classification not in valid_classifications:
